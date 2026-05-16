@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports</title>
+    <link rel="stylesheet" href="useravail.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" >
+    <style>
+    a{
+    transition: -3s all;
+}
+.nav_link{
+    display: flex;
+    justify-content: space-between;
+}
+.nav_link li a{
+    display: block;
+    color:white;
+    text-decoration: none;
+    font-family: "Montserrat",sans-serif;
+    /*font-size: 13px;*/
+    /*padding: 20px 30px;*/
+}
+.nav_link li{
+    position: relative;
+}
+.nav_link li .sub_turf{
+    position: absolute;
+    width: 180px;
+    background-color: rgba(0, 0, 0, .5);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: .3s;
+}
+.nav_link li .sub_turf li a{
+    color: white;
+    font-size: 13px;
+    padding: 10px 15px;
+}
+.nav_link li .sub_turf li a:hover{
+    color: aquamarine;
+}
+/*.nav_link li:hover >a{
+    color: aquamarine;
+}*/
+.nav_link li:hover .sub_turf{
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+    </style>
+</head>
+<body>
+    <header>
+       <img class="logo" src="img.jpg" alt="logo">
+       <h2 class="name">Play Sports</h2>
+       <nav>
+        <ul class="nav_link">
+          <li><a href="usermain.html">Home</a></li>
+          <li><a href="userturflist.html">Search Turf</a></li>
+          <li><a href="useravail.html">Available Turf</a></li>
+          <li><a href="userbooking.html">Book Turf</a></li>
+          <!--<li><a href="userbookhis.html">Booking History</a></li>-->
+          <li><a id="userid" href="#">Hi User</a>
+            <ul class="sub_turf">
+                <li><a href="userprofile.html">My Profile</a></li>
+                <li><a href="index.html">Logout</a></li>
+            </ul>
+          </li>
+        </ul>
+       </nav>
+    </header>
+    <center> 
+
+        <div class="add_turf">
+            <center>
+            <h1 class="h_userbook">Book Turf</h1>
+            <br>
+            <form >
+                <label for="turfname">Turf Name</label>
+                <div class="Select">
+                    <select id="turfname" name="turfname">
+                        <option value="#">Select Turf name</option>
+                    
+                    </select> 
+                </div><br>
+                
+                <label for="Time">Slot Time</label>
+                <div class="Select">
+                    <select id="turftime" name="turftime">
+                        <option value="#">Select</option>
+                        <option value="5am - 6am">5am - 6am</option>
+                        <option value="6am - 7am">6am - 7am</option>
+                        <option value="7am - 8am">7am - 8am</option>
+                        <option value="8am - 9am">8am - 9am</option>
+                        <option value="9am - 10am">9am - 10am</option>
+                        <option value="10am - 11am">10am - 11am</option>
+                        <option value="11am - 12pm">11am - 12pm</option>
+                        <option value="12pm - 1pm">12pm - 1pm</option>
+                        <option value="1pm - 2pm">1pm - 2pm</option>
+                        <option value="2pm - 3pm">2pm - 3pm</option>
+                        <option value="3pm - 4pm">3pm - 4pm</option>
+                        <option value="4pm - 5pm">4pm - 5pm</option>
+                        <option value="5pm - 6pm">5pm - 6pm</option>
+                        <option value="6pm - 7pm">6pm - 7pm</option>
+                        <option value="7pm - 8pm">7pm - 8pm</option>
+                        <option value="8pm - 9pm">8pm - 9pm</option>
+                        <option value="9pm - 10pm">9pm - 10pm</option>
+                        <option value="10pm - 11pm">10pm - 11pm</option>
+                        <option value="11pm - 12pm">11pm - 12pm</option>
+                        
+                    </select> 
+                </div><br>
+    
+                
+                <label for="date">Date</label>
+                <div class="input-boxdate">
+		        <input type="date" id="date" name="date">
+                </div><br>
+
+                <label for="turfprice">Turf Price</label>
+                <div class="Select">
+                    <select id="turfprice" name="turfprice">
+                        <option value="#">Select Turf price</option>
+                    </select> 
+                </div><br>
+                <button type="submit" class="btn" onclick="turfbooking()">Pay</button>
+              </form>
+            </center>
+        </div>
+
+        </center>
+ 
+        <script src="javascript.js"></script>
+        <script>
+    LoadUserData();
+
+    function LoadUserData(){
+      document.getElementById('userid').innerHTML = 'Hi '+JSON.parse(localStorage.user).username;
+   }
+
+function turflist() {
+      event.preventDefault()
+      let data = null
+      const xhr = new XMLHttpRequest();
+      xhr.withCredentials = true;
+      xhr.addEventListener("readystatechange", function () {
+        if (this.readyState === this.DONE) {
+          console.log(this.responseText);
+          const res = JSON.parse(this.responseText);
+          const turfNameSelect = document.getElementById('turfname');
+          if (res.data.length > 0) {
+            for (let index = 0; index < res.data.length; index++) {
+            const option = document.createElement('option');
+            option.value = res.data[index].tname;
+            option.text = res.data[index].tname;
+            turfNameSelect.appendChild(option);
+            }
+          }
+          document.getElementById("turflist").innerHTML = option;
+        }
+      });
+      xhr.open("GET", "http://localhost:4000/turfmanageview");
+      xhr.setRequestHeader("Accept", "*/*");
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.send(data);
+    }
+
+    function turfprice() {
+      event.preventDefault()
+      let data = null
+      const xhr = new XMLHttpRequest();
+      xhr.withCredentials = true;
+      xhr.addEventListener("readystatechange", function () {
+        if (this.readyState === this.DONE) {
+          console.log(this.responseText);
+          const res = JSON.parse(this.responseText);
+          const turfNameSelect = document.getElementById('turfprice');
+          if (res.data.length > 0) {
+            for (let index = 0; index < res.data.length; index++) {
+            const option = document.createElement('option');
+            option.value = res.data[index].price;
+            option.text = res.data[index].price;
+            turfNameSelect.appendChild(option);
+            }
+          }
+          document.getElementById("turfprice").innerHTML = option;
+        }
+      });
+      xhr.open("GET", "http://localhost:4000/turfmanageview");
+      xhr.setRequestHeader("Accept", "*/*");
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.send(data);
+    }
+
+    function turfbooking(){
+        event.preventDefault()
+        let data = {}
+
+        data.tname = document.getElementById("turfname").value;
+        data.time = document.getElementById("turftime").value;
+        data.price = document.getElementById("turfprice").value;
+        data.date = document.getElementById("date").value;
+        if (!data.tname) return alert("Provide truf name to continue");
+            if (!data.time) return alert("Provide truf time to continue");
+            if (!data.price) return alert("Provide truf price to continue");
+            if (!data.date) return alert("Provide truf date to continue");
+        data = JSON.stringify(data);
+        const xhr = new XMLHttpRequest();
+        xhr.withCredentials = true;
+        
+        xhr.addEventListener("readystatechange", function () {
+          if (this.readyState === this.DONE) {
+                    const res = JSON.parse(this.responseText);
+                    if(res.status == 200){
+                        document.querySelector("section").classList.add("active");
+                    }
+                }
+          alert("Pay To Confirm Booking");
+          window.location="userpayment.html"
+
+        });
+        
+        xhr.open("POST", "http://localhost:4000/turfbooking");
+        
+        xhr.setRequestHeader("Accept", "*/*");
+        xhr.setRequestHeader("User-Agent", "Thunder Client (https://www.thunderclient.com)");
+        xhr.setRequestHeader("Content-Type", "application/json");
+        
+        xhr.send(data);
+        
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+  turflist()
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  turfprice()
+});
+        </script>
+</body>
+</html>
